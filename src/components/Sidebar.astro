@@ -36,15 +36,7 @@ const { root } = Astro.props;
   nav a[aria-current='page'] { background: var(--selection-bg); color: var(--accent); border-left-color: var(--accent); }
   .root-link { font-weight: 700; }
   .root-link span { color: var(--muted); font-weight: 400; margin-left: var(--space-2); }
-  ul { list-style: none; padding: 0; margin: 0; }
-  .tree { margin-left: var(--space-3); padding-left: var(--space-2); border-left: 1px solid var(--border); }
-  .files { padding-left: var(--space-2); }
-  .files a { font-size: var(--text-sm); overflow-wrap: anywhere; }
-  .file-marker { color: var(--muted); }
-  .placeholder { display: block; padding: var(--space-2); color: var(--muted); }
-  .placeholder small { display: block; font-size: 0.7rem; }
   .sidebar-bottom { margin-top: auto; padding-top: var(--space-5); }
-  .sidebar-bottom p { color: var(--muted); font-size: 0.75rem; }
   .sidebar[data-collapsed] { width: 2.5rem; padding-inline: var(--space-1); overflow: hidden; }
   .sidebar[data-collapsed] nav, .sidebar[data-collapsed] .sidebar-bottom { visibility: hidden; }
   .sidebar[data-collapsed] .sidebar-collapse { visibility: visible; right: 0.35rem; }
@@ -52,7 +44,7 @@ const { root } = Astro.props;
     .sidebar,
     .sidebar[data-collapsed] {
       position: fixed;
-      inset: 0 auto 3rem 0;
+      inset: 0 auto 0 0;
       z-index: 23;
       width: min(20rem, calc(100vw - 3rem));
       max-width: calc(100vw - 3rem);

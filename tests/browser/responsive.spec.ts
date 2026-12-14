@@ -114,3 +114,21 @@ test.describe('desktop 1280x800', () => {
     });
   }
 });
+
+test('article code labels follow the language emitted by Shiki', async ({ page }) => {
+  await page.goto('/posts/');
+  const routes = await page.locator('.post-list li > a').evaluateAll(links => links.map(link => link.getAttribute('href')!));
+  let checked = 0;
+  for (const route of routes) {
+    await page.goto(route);
+    const blocks = page.locator('.prose pre[data-language]');
+    for (const block of await blocks.all()) {
+      const language = await block.getAttribute('data-language');
+      if (!language || ['text', 'plaintext'].includes(language)) continue;
+      const label = await block.evaluate(el => getComputedStyle(el, '::before').content);
+      expect(label).toBe(JSON.stringify(language));
+      checked++;
+    }
+  }
+  expect(checked).toBeGreaterThan(0);
+});

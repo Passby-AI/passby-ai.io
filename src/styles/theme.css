@@ -12,7 +12,6 @@
   --border: light-dark(#ccc8bd, #454b53);
   --accent: light-dark(#3e6247, #a8c798);
   --sidebar-bg: light-dark(#ede9de, #242930);
-  --terminal-bg: light-dark(#efede4, #191d22);
   --code-bg: light-dark(#e8e4da, #292f36);
   --selection-bg: light-dark(#d7dfce, #3b4938);
   --selection-fg: var(--fg);

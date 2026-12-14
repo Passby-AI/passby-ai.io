@@ -27,7 +27,7 @@ try {
   }
   await symlink(path.join(source, 'node_modules'), path.join(project, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir');
   const content = (title, body, fields = '') => `---\ntitle: ${title}\nstatus: archived\ncreated: 2026-01-17 12:00:00\n${fields}---\n${body}\n`;
-  const first = content('发布验收示例', 'PublisherNeedle 独特检索词\n\n[[目标笔记#中文 标题|查看目标]] ![[fixture.png]]\n\n| A | B |\n| - | - |\n| one | two |');
+  const first = content('发布验收示例', 'PublisherNeedle 独特检索词\n\n[[目标笔记#中文 标题|查看目标]] ![[fixture.png]]\n\n| A | B |\n| - | - |\n| one | two |\n\n~~~bash\necho test\n~~~');
   await writeFile(path.join(vault, 'fixture-publisher.md'), first);
   await writeFile(path.join(vault, '目标笔记.md'), content('目标标题', '## 中文 标题\n\n目标正文'));
   await writeFile(path.join(vault, 'private.md'), content('PrivateNeedle', 'PrivateNeedle').replace('archived', 'private'));
@@ -48,6 +48,7 @@ try {
     assert.ok(html.includes(`${base}posts/${encodeURIComponent('目标笔记')}/#${encodeURIComponent('中文-标题')}`), 'Wrong wiki link/heading destination');
     assert.ok(html.includes(`${base}published-assets/`), 'Missing base-aware attachment');
     assert.ok(html.includes('<table>'), 'GFM table was lost during sync');
+    assert.match(html, /<pre\b[^>]*data-language="bash"/);
     const routes = await readdir(path.join(project, 'dist/posts'));
     assert.ok(!routes.includes('draft') && !routes.includes('private') && !routes.includes('tag-only'));
     for (const page of ['posts/month/index.html', 'posts/index.html', 'index.html']) {

@@ -1,15 +1,10 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve, join, relative, sep } from 'node:path';
+import { base as deploymentBase } from './deployment.mjs';
 
 const root = resolve(process.argv[2] ?? 'dist');
-function deploymentBase() {
-  if (process.env.BASE_PATH !== undefined) return process.env.BASE_PATH;
-  const [owner, repository] = (process.env.GITHUB_REPOSITORY ?? '').split('/');
-  if (!owner || !repository || repository.toLowerCase() === `${owner.toLowerCase()}.github.io`) return '/';
-  return `/${repository}/`;
-}
-const base = `/${(process.argv[3] ?? deploymentBase()).replace(/^\/+|\/+$/g, '')}/`.replace('//', '/');
+const base = `/${(process.argv[3] ?? deploymentBase).replace(/^\/+|\/+$/g, '')}/`.replace('//', '/');
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
@@ -29,23 +24,26 @@ function verifyUrl(url, from) {
   if (statSync(target).isDirectory()) assert.ok(existsSync(join(target, 'index.html')), `Missing index for ${url}`);
   links++;
 }
+const searchHtml = readFileSync(join(root, 'search/index.html'), 'utf8');
+const navigationMatch = /<script\b(?=[^>]*id="blog-navigation")[^>]*>([\s\S]*?)<\/script>/.exec(searchHtml);
+assert.ok(navigationMatch, 'Missing search navigation data');
+const navigation = JSON.parse(navigationMatch[1]);
 for (const file of files) {
   if (file.endsWith('.html')) {
     const html = readFileSync(file, 'utf8');
     for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) verifyUrl(match[1], file);
     assert.ok(html.includes('id="content"'), `${file}: missing main region`);
     assert.ok(html.includes('data-theme-control'), `${file}: missing theme control`);
-    assert.ok(html.includes('id="terminal-panel"') && html.includes('for="terminal-input"'), `${file}: missing labelled terminal`);
-    assert.ok(html.includes('data-terminal-toggle') && html.includes('aria-controls="terminal-panel"'), `${file}: missing terminal trigger`);
-    const navigationMatch = /<script\b(?=[^>]*id="blog-navigation")[^>]*>([\s\S]*?)<\/script>/.exec(html);
-    assert.ok(navigationMatch, `${file}: missing shared navigation data`);
-    const navigation = JSON.parse(navigationMatch[1]);
+    for (const [block] of html.matchAll(/<pre\b[^>]*class="astro-code\b[^>]*>[\s\S]*?<\/pre>/g)) {
+      assert.ok(block.includes('--shiki-dark') && block.includes('--shiki-light'), file + ': missing dual-theme code highlighting');
+    }
+    assert.doesNotMatch(html, /data-terminal-|id="terminal-panel"/);
     const sidebar = /<nav\b(?=[^>]*aria-label="文件导航")[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1];
     assert.ok(sidebar, `${file}: missing sidebar navigation`);
     function verifyNode(node) {
       if (node.route) {
         verifyUrl(node.route, file);
-        assert.ok(sidebar.includes(`href="${node.route}"`), `${file}: terminal destination ${node.route} missing from sidebar`);
+        assert.ok(sidebar.includes(`href="${node.route}"`), `${file}: search destination ${node.route} missing from sidebar`);
       }
       node.children?.forEach(verifyNode);
     }
@@ -67,8 +65,6 @@ assert.ok(recentSection, 'Missing homepage recent-post dashboard');
 const dates = [...recentSection.matchAll(/datetime="([^"]+)"/g)].map((match) => Date.parse(match[1]));
 assert.ok(dates.length > 0 && dates.length <= 5 && dates.every((date) => Number.isFinite(date)), 'Missing/invalid recent dates');
 assert.ok(dates.every((date, index) => index === 0 || dates[index - 1] >= date), 'Recent posts are not sorted newest first');
-assert.ok(homepage.includes('data-terminal-command="help"'), 'Missing terminal navigation hint');
-assert.ok(article.includes('astro-code') && article.includes('--shiki-dark') && article.includes('--shiki-light'), 'Missing dual-theme code highlighting');
 assert.ok(article.includes('class="prose"'), 'Missing prose font scope');
 assert.ok(!existsSync(join(root, 'projects')), 'Placeholder project route should not exist');
 assert.ok(!existsSync(join(root, 'notes')), 'Placeholder notes route should not exist');

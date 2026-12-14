@@ -1,4 +1,4 @@
-/** Runs synchronously in <head> before paint; shared by GUI and terminal. */
+/** Runs synchronously in <head> before paint. */
 (() => {
   const storageKey = 'akira-blog:theme';
   const modes = ['light', 'dark', 'system'];
@@ -20,15 +20,9 @@
       try { localStorage.setItem(storageKey, theme); } catch { /* Theme still works without storage. */ }
     }
     syncControls();
-    document.dispatchEvent(new CustomEvent('blog:theme-change', { detail: theme }));
-  };
-  window.blogTheme = {
-    get: () => normalize(document.documentElement.dataset.theme),
-    set: (value) => apply(value),
   };
   apply(read(), false);
   document.addEventListener('DOMContentLoaded', syncControls, { once: true });
-  // A delegated listener also works when controls are replaced in a later island.
   document.addEventListener('change', (event) => {
     if (event.target instanceof HTMLSelectElement && event.target.matches('[data-theme-control]')) {
       apply(event.target.value);

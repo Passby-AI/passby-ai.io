@@ -43,7 +43,7 @@ async function search() {
   more.hidden = true;
   hits = [];
   offset = 0;
-  if (!query) { status.textContent = '输入关键词搜索已发布内容。'; return; }
+  if (!query) { status.textContent = ''; return; }
   status.textContent = '正在搜索…';
   try {
     modulePromise ??= import(/* @vite-ignore */ form.dataset.pagefindUrl!).then(async (module: Pagefind) => {

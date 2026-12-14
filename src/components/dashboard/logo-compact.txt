@@ -1,4 +1,4 @@
-    _   AKIRA'S BLOG
-   /_\  ~/dashboard
-  / _ \ -------------
- /_/ \_\ [nvim mode]
+    _
+   /_\  AKIRA'S BLOG
+  / _ \
+ /_/ \_\

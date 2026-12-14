@@ -7,7 +7,7 @@ const posts = await getPosts();
 ---
 
 <BaseLayout title="归档 — Akira's Blog">
-  <header class="index-header"><p class="eyebrow">~/posts/</p><h1>归档</h1><p class="muted">{posts.length} 篇记录，按创建时间排列。</p></header>
+  <header class="index-header"><h1>归档</h1></header>
   <ul class="post-list">
     {posts.map((post) => <li>
       <a href={postRoute(post.data.slug)}>{post.data.title}</a>

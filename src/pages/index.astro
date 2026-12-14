@@ -2,10 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Dashboard from '../components/dashboard/Dashboard.astro';
 import { getPosts } from '../lib/posts';
-import { getNavigation } from '../lib/navigation';
-const [posts, navigation] = await Promise.all([getPosts(), getNavigation()]);
+const posts = await getPosts();
 ---
 
-<BaseLayout title="Akira's Blog" navigation={navigation}>
-  <Dashboard posts={posts} navigation={navigation} />
+<BaseLayout title="Akira's Blog">
+  <Dashboard posts={posts} />
 </BaseLayout>

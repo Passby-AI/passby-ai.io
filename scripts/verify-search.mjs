@@ -9,7 +9,7 @@ const root = resolve(process.argv[2] ?? 'dist');
 const base = process.argv[3] ?? '/';
 const query = process.argv[4] ?? 'vector3f';
 const expected = process.argv[5] ?? '从实现一个vector3f向量类-深入了解运算符重载';
-const html = await readFile(join(root, 'index.html'), 'utf8');
+const html = await readFile(join(root, 'search/index.html'), 'utf8');
 const navigation = JSON.parse(/<script\b(?=[^>]*id="blog-navigation")[^>]*>([\s\S]*?)<\/script>/.exec(html)[1]);
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async (input) => {

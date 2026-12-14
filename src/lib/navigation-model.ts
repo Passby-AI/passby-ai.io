@@ -43,14 +43,12 @@ function buildPostTree(posts: NavigableEntry[], base?: string): NavigationNode[]
   return result;
 }
 
-/** One tree for sidebar, terminal and future search; inputs are published entries. */
+/** One tree for sidebar and search; inputs are published entries. */
 export function buildNavigation(posts: NavigableEntry[], pages: NavigableEntry[], base?: string): NavigationNode {
   return {
     name: '~/', title: '首页', type: 'directory', path: '~', route: homeRoute(base),
     children: [
       { name: 'posts/', title: '归档', type: 'directory', path: '~/posts', route: postsRoute(base), children: buildPostTree(posts, base) },
-      { name: 'projects/', title: '项目 · 暂无内容', type: 'directory', path: '~/projects' },
-      { name: 'notes/', title: '笔记 · 暂无内容', type: 'directory', path: '~/notes' },
       ...pages.map((page): NavigationNode => ({ name: `${page.data.slug}.md`, title: page.data.title,
         type: 'page', path: `~/${page.data.slug}.md`, route: pageRoute(page.data.slug, base) })),
     ],

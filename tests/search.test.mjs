@@ -3,15 +3,12 @@ import assert from 'node:assert/strict';
 import { buildNavigation } from '../src/lib/navigation-model.ts';
 import { canonicalSearchResult } from '../src/lib/search.ts';
 import { searchRoute, assertPageRoute } from '../src/lib/routes.ts';
-import { executeCommand } from '../src/lib/terminal/executor.ts';
 
-test('GUI and terminal search use the same base-aware URL and preserve query characters', () => {
+test('search URLs respect the base and preserve query characters', () => {
   for (const base of ['/', '/terminal_blog/']) {
-    const root = buildNavigation([], [], base);
-    const result = executeCommand('search "中文 & C++"', { root, state: { cwd: '~', history: [] }, theme: 'system' });
-    assert.equal(result.navigate, searchRoute('中文 & C++', base));
-    assert.equal(new URL(result.navigate, 'https://example.test').searchParams.get('q'), '中文 & C++');
-    assert.equal(result.state.cwd, '~');
+    const url = new URL(searchRoute('中文 & C++', base), 'https://example.test');
+    assert.equal(url.pathname, base + 'search/');
+    assert.equal(url.searchParams.get('q'), '中文 & C++');
   }
   assert.throws(() => assertPageRoute('search', 'note.md'), /reserved route/);
 });
