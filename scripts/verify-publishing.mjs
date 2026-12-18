@@ -33,7 +33,8 @@ try {
   await writeFile(path.join(vault, 'private.md'), content('PrivateNeedle', 'PrivateNeedle').replace('archived', 'private'));
   await writeFile(path.join(vault, 'draft.md'), content('DraftNeedle', 'DraftNeedle', 'draft: true\n'));
   await writeFile(path.join(vault, 'fixture.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9ZQmcAAAAASUVORK5CYII=', 'base64'));
-  await writeFile(path.join(vault, 'month.md'), content('月份精度示例', 'MonthOnlyNeedle').replace('created: 2026-01-17 12:00:00', 'date: 2026-2'));
+  const formulas = 'MonthOnlyNeedle $10^n$\n\n| value |\n| --- |\n| $2 \\times 10^3$ |\n\n$$\n\\frac{1}{2}\n$$\n\n`$literal$`';
+  await writeFile(path.join(vault, 'month.md'), content('月份精度示例', formulas).replace('created: 2026-01-17 12:00:00', 'date: 2026-2'));
   await writeFile(path.join(vault, 'tag-only.md'), content('TagOnlyNeedle', 'TagOnlyNeedle').replace('status: archived', 'tags: [archived]'));
   const pnpm = process.env.npm_execpath;
   assert.ok(pnpm, 'Run this verification through pnpm test:publishing');
@@ -50,6 +51,11 @@ try {
     assert.ok(html.includes('<table>'), 'GFM table was lost during sync');
     assert.match(html, /<pre\b[^>]*data-language="bash"/);
     const routes = await readdir(path.join(project, 'dist/posts'));
+    const math = await readFile(path.join(project, 'dist/posts/month/index.html'), 'utf8');
+    assert.equal(math.match(/class="katex"/g)?.length, 3);
+    assert.match(math, /class="katex-display"/);
+    assert.match(math, /<code>\$literal\$<\/code>/);
+    assert.ok(!math.includes('katex-error'));
     assert.ok(!routes.includes('draft') && !routes.includes('private') && !routes.includes('tag-only'));
     for (const page of ['posts/month/index.html', 'posts/index.html', 'index.html']) {
       const markup = await readFile(path.join(project, 'dist', page), 'utf8');
@@ -60,6 +66,10 @@ try {
     console.log(await run(['--experimental-strip-types', 'scripts/verify-search.mjs', 'dist', base, 'PublisherNeedle', 'fixture-publisher']));
     console.log(await run(['--experimental-strip-types', 'scripts/verify-search.mjs', 'dist', base, '独特检索词', 'fixture-publisher']));
   }
+  const devLog = await run(['scripts/verify-dev-sync.mjs'], { OBSIDIAN_VAULT: vault });
+  assert.equal(devLog.split('Checking dev edits')[0].match(/Synced 4 notes/g)?.length, 1, devLog);
+  assert.match(devLog, /unclosed frontmatter/);
+  console.log('Verified automatic startup sync, edits, error recovery, withdrawal, reimport and attachment changes.');
   // A strict sync failure must short-circuit the actual one-command workflow.
   await writeFile(path.join(vault, 'bad.md'), content('Broken', '[[missing]]'));
   const failure = await run([pnpm, 'publish:check'], { OBSIDIAN_VAULT: vault }, false);

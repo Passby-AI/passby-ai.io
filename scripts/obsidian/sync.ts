@@ -29,7 +29,7 @@ export function parseNote(source: string, text: string): Note {
   } catch (error) { throw new Error(`${source}: ${(error as Error).message}`); }
 }
 
-async function filesIn(root: string): Promise<string[]> {
+async function filesIn(root: string, required = false): Promise<string[]> {
   const files: string[] = [];
   async function walk(directory: string) {
     for (const entry of await readdir(path.join(root, directory), { withFileTypes: true })) {
@@ -40,7 +40,7 @@ async function filesIn(root: string): Promise<string[]> {
       else if (entry.isFile()) files.push(relative);
     }
   }
-  try { await walk(''); } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
+  try { await walk(''); } catch (error) { if (required || (error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
   return files.sort();
 }
 
@@ -68,7 +68,8 @@ export async function syncVault(options: SyncOptions) {
   if (inside(vault, root) || inside(root, vault)) throw new Error('Vault and blog repository must not overlap. Use an external read-only vault.');
   const publishStatus = options.publishStatus ?? 'archived';
   if (typeof publishStatus !== 'string' || !publishStatus.trim()) throw new Error('publishStatus must be a non-empty string');
-  const sources = await filesIn(vault);
+  // An interrupted vault scan must never be interpreted as mass unpublishing.
+  const sources = await filesIn(vault, true);
   const notes = await Promise.all(sources.filter((file) => /\.md$/i.test(file)).map(async (source) =>
     parseNote(source, await readFile(path.join(vault, source), 'utf8'))));
   const warnings: string[] = [];

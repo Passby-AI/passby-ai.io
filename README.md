@@ -19,7 +19,7 @@ pnpm dev
 
 | 命令 | 用途 |
 | --- | --- |
-| `pnpm dev` | 本地开发 |
+| `pnpm dev` | 启动时同步已配置的 Obsidian 笔记库，开发期间监听笔记和附件变化 |
 | `pnpm check` | Astro / TypeScript 类型检查 |
 | `pnpm test` | 内容、路由、主题及搜索测试 |
 | `pnpm test:content-build` | 用临时内容验证构建错误与草稿过滤；请勿同时运行其他构建或开发服务器 |

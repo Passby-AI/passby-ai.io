@@ -4,6 +4,8 @@
   line-height: 1.9;
 }
 .prose > :first-child { margin-top: 0; }
+.prose .katex { font-size: 1.05em; }
+.prose .katex-display { overflow-x: auto; padding-block: 0.25em; }
 .prose h2 { font-size: 1.5rem; margin-top: 2em; }
 .prose h3 { font-size: 1.3rem; margin-top: 1.6em; }
 .prose h2, .prose h3, .prose h4 { line-height: var(--line-height-heading); scroll-margin-top: var(--space-4); }

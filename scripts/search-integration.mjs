@@ -1,7 +1,9 @@
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import * as pagefind from 'pagefind';
-import { satteri } from '@astrojs/markdown-satteri';
+import { unified } from '@astrojs/markdown-remark';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
 import publishedUrls from './published-urls.mjs';
 
 export default function publishingIntegration() {
@@ -9,7 +11,11 @@ export default function publishingIntegration() {
     name: 'blog-publishing',
     hooks: {
       'astro:config:setup': ({ config, updateConfig }) => {
-        updateConfig({ markdown: { processor: satteri({ mdastPlugins: [publishedUrls({ base: config.base })] }) } });
+        const processor = unified({
+          remarkPlugins: [remarkMath, [publishedUrls, { base: config.base }]],
+          rehypePlugins: [rehypeKatex],
+        });
+        updateConfig({ markdown: { processor } });
       },
       'astro:build:done': async ({ dir, logger }) => {
         const checked = (result) => {

@@ -3,6 +3,7 @@ import BaseLayout from './BaseLayout.astro';
 import type { BlogEntry } from '../lib/content-model';
 import ContentDate from '../components/ContentDate.astro';
 import { homeRoute, postsRoute } from '../lib/routes';
+import 'katex/dist/katex.min.css';
 import '../styles/prose.css';
 
 interface Props { entry: BlogEntry; kind?: 'post' | 'page' }

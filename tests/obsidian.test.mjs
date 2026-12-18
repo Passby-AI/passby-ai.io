@@ -123,7 +123,7 @@ test('transform preserves code and escaped wiki syntax; generated URLs adapt to 
   assert.match(body, /`\[\[code\]\]`/);
   for (const base of ['/', '/terminal_blog/']) {
     const node = { type: 'link', url: 'blog:/posts/real/' };
-    publishedUrls({ base }).link(node, { setProperty: (node, key, value) => { node[key] = value; } });
+    publishedUrls({ base })({ type: 'root', children: [{ type: 'paragraph', children: [node] }] });
     assert.equal(node.url, `${base}posts/real/`);
   }
 });
